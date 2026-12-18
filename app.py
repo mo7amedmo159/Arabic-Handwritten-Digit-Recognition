@@ -64,9 +64,14 @@ div[data-testid="stMetric"] {
 </style>
 """, unsafe_allow_html=True)
 
+MODEL_FILES = {
+    "Custom CNN": "cnn_digits_phase3.keras",
+    "Transfer Learning (MobileNetV2)": "arabic_digits_transfer_learning.keras",
+}
+
 @st.cache_resource
-def get_model():
-    return load_model("cnn_digits_phase3.keras", compile=False)
+def get_model(model_name):
+    return load_model(MODEL_FILES[model_name], compile=False)
 
 # Header
 st.markdown(
@@ -83,6 +88,8 @@ st.divider()
 
 st.markdown("### Upload Your Image")
 st.write("Upload an image containing handwritten digits to recognize them.")
+
+model_name = st.selectbox("Choose the model", list(MODEL_FILES.keys()))
 
 uploaded = st.file_uploader(
     "Choose an image",
@@ -102,7 +109,7 @@ if uploaded is not None:
     with st.spinner("AI is recognizing your digits..."):
         try:
             result = segment_digits(image_rgb)
-            model = get_model()
+            model = get_model(model_name)
 
             batch = np.stack(result["digits"], axis=0)
             batch = batch[..., np.newaxis].astype("float32")
@@ -137,6 +144,12 @@ if uploaded is not None:
     st.image(
         boxed,
         caption="Detected Digits",
+        use_container_width=True
+    )
+
+    st.image(
+        result["binary"],
+        caption="Processed Image (thresholded + denoised)",
         use_container_width=True
     )
 
